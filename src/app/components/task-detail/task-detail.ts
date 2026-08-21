@@ -33,36 +33,37 @@ export class TaskDetail {
   // Error state
   error = signal('');
 
-  constructor() {
+constructor() {
+  effect(() => {
+    const taskId = Number(this.id());
 
-    effect(() => {
+    if (!taskId) {
+      return;
+    }
 
-      const taskId = Number(this.id());
+    this.loadTask(taskId);
+  });
+}
 
-      if (!taskId) {
-        return;
-      }
+loadTask(taskId: number) {
 
-      this.loading.set(true);
-      this.error.set('');
+  this.loading.set(true);
+  this.error.set('');
 
-      this.taskService.getTask(taskId).subscribe({
+  this.taskService.getTask(taskId).subscribe({
 
-        next: (task) => {
-          this.task.set(task);
-          this.loading.set(false);
-        },
+    next: (task) => {
+      this.task.set(task);
+      this.loading.set(false);
+    },
 
-        error: (error) => {
-          console.error(error);
+    error: (error) => {
+      console.error(error);
 
-          this.error.set('Unable to load task.');
-          this.loading.set(false);
-        }
+      this.error.set('Unable to load task.');
+      this.loading.set(false);
+    }
 
-      });
-
-    });
-
-  }
+  });
+}
 }

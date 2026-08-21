@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, Signal, signal } from '@angular/core';
 import { Task } from '../../models/task';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { PriorityLabelPipe } from '../../pipes/priority-label-pipe';
@@ -7,58 +7,49 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-tasklist',
-  imports: [DatePipe, TitleCasePipe, PriorityLabelPipe, RouterLink],
+  imports: [DatePipe, TitleCasePipe, RouterLink, PriorityLabelPipe],
   templateUrl: './tasklist.html',
   styleUrl: './tasklist.css'
 })
 export class Tasklist {
-  
-   private taskService = inject(TaskService);
+  private taskService = inject(TaskService)
 
   loading = signal(false)
-  error = signal('');
+  error = signal('')
+  taskList = signal<Task[]>([])
 
-  tasklist = signal<Task[]>([]);
+  computedTaskCount = computed(()=> this.taskList().filter(task=> task.completed).length)
 
-  // Number of completed tasks
-  completedTaskCount = computed(() => {
-    return this.tasklist()?.filter(task => task.completed).length;
-  });
 
-    constructor() {
-    this.loadTasks();
+  constructor(){
+    this.loadComponent()
   }
 
-  loadTasks() {
-
-    this.loading.set(true);
-
-    this.error.set('');
+  loadComponent (){
+    this.loading.set(true)
+    this.error.set('')
 
     this.taskService.getTasks().subscribe({
-      next: (tasks) => {
-        this.tasklist.set(tasks);
-        this.loading.set(false);
+      next: (tasks)=> {
+        this.taskList.set(tasks)
+        this.loading.set(false)
+
       },
-
-      error: (error) => {
-        console.error(error);
-
-        this.error.set('Failed to load tasks. Please try again.');
-
-        this.loading.set(false);
+      error: (err)=>{
+        console.error(err)
+        this.loading.set(false)
+        this.error.set("There is error displaying the list")
       }
-    });
+    })
   }
 
-  // Toggle completion
-  toggleTask(taskId: number) {
-    this.tasklist.update(tasks =>
+  toggleTask(taskId: number){
+    this.taskList.update( tasks => 
       tasks.map(task =>
-        task.id === taskId
-          ? { ...task, completed: !task.completed }
-          : task
+        task.id == taskId
+        ? {...task, completed:!task.completed}
+        : task
       )
-    );
+    )    
   }
 }
