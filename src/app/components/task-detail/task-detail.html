@@ -1,0 +1,91 @@
+@if (loading()) {
+
+  <div class="message loading">
+    Loading task...
+  </div>
+
+} @else if (error()) {
+
+  <div class="message error">
+    {{ error() }}
+  </div>
+
+} @else if (task()) {
+
+  <div class="task-detail">
+
+    <div class="task-header">
+
+      <span class="task-label">
+        TASK DETAILS
+      </span>
+
+      <h1>
+        {{ task()!.title }}
+      </h1>
+
+    </div>
+
+    <div class="description-section">
+
+      <h3>Description</h3>
+
+      <p>
+        {{ task()!.description }}
+      </p>
+
+    </div>
+
+    <div class="task-info">
+
+      <div class="info-card">
+
+        <span class="info-label">
+          Priority
+        </span>
+
+        <span class="priority">
+          {{ task()!.priority }}
+        </span>
+
+      </div>
+
+      <div class="info-card">
+
+        <span class="info-label">
+          Due Date
+        </span>
+
+        <span class="due-date">
+          {{ task()!.dueDate }}
+        </span>
+
+      </div>
+
+      <div class="info-card">
+
+        <span class="info-label">
+          Status
+        </span>
+
+        @if (task()!.completed) {
+
+          <span class="status completed">
+            ✓ Completed
+          </span>
+
+        } @else {
+
+          <span class="status pending">
+            ● Pending
+          </span>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

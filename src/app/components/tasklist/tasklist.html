@@ -1,5 +1,63 @@
-@for (task of tasklist; track task.id){
-    <li>{{task.title}}</li>
-} @empty {
-    <li>No taskitems in the list</li>
+<h2>
+  Tasks ({{ completedTaskCount() }} completed)
+</h2>
+
+@if (loading()) {
+  <p>Loading...</p>
+} @else {
+
+  @for (task of tasklist(); track task.id) {
+
+    <div
+      class="task"
+      [class.completed]="task.completed"
+    >
+
+      <h3>
+
+        <a [routerLink]="['/tasks', task.id]">
+          {{ task.title | titlecase }}
+        </a>
+      </h3>
+
+      <p>{{ task.description }}</p>
+
+      <p>Due Date: {{ task.dueDate | date:'mediumDate'}}</p>
+
+      @switch (task.priority) {
+
+        @case ('low') {
+            <span class="priority low">
+            {{ task.priority | priorityLabel }}
+            </span>
+        }
+
+        @case ('medium') {
+            <span class="priority medium">
+            {{ task.priority | priorityLabel }}
+            </span>
+        }
+
+        @case ('high') {
+            <span class="priority high">
+            {{ task.priority | priorityLabel }}
+            </span>
+        }
+
+    }
+
+      <button (click)="toggleTask(task.id)">
+        @if (task.completed) {
+          Mark Incomplete
+        } @else {
+          Mark Complete
+        }
+      </button>
+
+    </div>
+
+  } @empty {
+    <p>No tasks available.</p>
+  }
+
 }

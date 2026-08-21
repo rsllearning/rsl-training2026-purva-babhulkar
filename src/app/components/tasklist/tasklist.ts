@@ -1,56 +1,64 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Task } from '../../models/task';
+import { DatePipe, TitleCasePipe } from '@angular/common';
+import { PriorityLabelPipe } from '../../pipes/priority-label-pipe';
+import { TaskService } from '../../services/task';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-tasklist',
-  imports: [],
+  imports: [DatePipe, TitleCasePipe, PriorityLabelPipe, RouterLink],
   templateUrl: './tasklist.html',
-  styleUrl: './tasklist.css',
+  styleUrl: './tasklist.css'
 })
 export class Tasklist {
-  tasklist: signal<Task[]> = [
-    {
-    id: 1,
-    title: 'Complete Angular Assignment',
-    description: 'Finish the TaskFlow Angular assignment and verify all requirements.',
-    priority: 'high',
-    completed: false,
-    dueDate: '2026-08-22'
-  },
-  {
-    id: 2,
-    title: 'Review Pull Request',
-    description: 'Review the pending pull request and provide feedback.',
-    priority: 'medium',
-    completed: false,
-    dueDate: '2026-08-23'
-  },
-  {
-    id: 3,
-    title: 'Update Documentation',
-    description: 'Update the project documentation with the latest changes.',
-    priority: 'low',
-    completed: true,
-    dueDate: '2026-08-18'
-  },
-  {
-    id: 4,
-    title: 'Fix Login Bug',
-    description: 'Investigate and fix the authentication issue in the login flow.',
-    priority: 'high',
-    completed: false,
-    dueDate: '2026-08-21'
-  },
-  {
-    id: 5,
-    title: 'Team Meeting',
-    description: 'Attend the weekly development team meeting.',
-    priority: 'medium',
-    completed: false,
-    dueDate: '2026-08-24'
-  },
-  ];
+  
+   private taskService = inject(TaskService);
+
+  loading = signal(false)
+  error = signal('');
+
+  tasklist = signal<Task[]>([]);
+
+  // Number of completed tasks
   completedTaskCount = computed(() => {
-  return this.tasklist.filter(task => task.completed).length;
-});
+    return this.tasklist()?.filter(task => task.completed).length;
+  });
+
+    constructor() {
+    this.loadTasks();
+  }
+
+  loadTasks() {
+
+    this.loading.set(true);
+
+    this.error.set('');
+
+    this.taskService.getTasks().subscribe({
+      next: (tasks) => {
+        this.tasklist.set(tasks);
+        this.loading.set(false);
+      },
+
+      error: (error) => {
+        console.error(error);
+
+        this.error.set('Failed to load tasks. Please try again.');
+
+        this.loading.set(false);
+      }
+    });
+  }
+
+  // Toggle completion
+  toggleTask(taskId: number) {
+    this.tasklist.update(tasks =>
+      tasks.map(task =>
+        task.id === taskId
+          ? { ...task, completed: !task.completed }
+          : task
+      )
+    );
+  }
 }
