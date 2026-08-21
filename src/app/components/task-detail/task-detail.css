@@ -1,0 +1,161 @@
+:host {
+  display: block;
+  min-height: calc(100vh - 70px);
+  padding: 50px 20px;
+  background: #f8fafc;
+}
+
+/* Loading / error message */
+:host > p {
+  max-width: 700px;
+  margin: 80px auto;
+  padding: 20px;
+
+  text-align: center;
+
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 600;
+
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+}
+
+/* Main card */
+.task-detail {
+  position: relative;
+
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 40px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+  overflow: hidden;
+}
+
+/* Top purple line */
+.task-detail::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 5px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #7c3aed
+  );
+}
+
+/* Task title */
+.task-detail h1 {
+  margin: 0 0 25px;
+
+  color: #111827;
+
+  font-size: 32px;
+  line-height: 1.3;
+  font-weight: 800;
+
+  letter-spacing: -0.5px;
+}
+
+/* All paragraphs */
+.task-detail p {
+  margin: 0 0 14px;
+
+  color: #64748b;
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Description paragraph */
+.task-detail h1 + p {
+  margin-bottom: 30px;
+
+  padding-bottom: 25px;
+
+  border-bottom: 1px solid #e5e7eb;
+
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Information paragraphs */
+.task-detail h1 + p ~ p {
+  display: flex;
+  align-items: center;
+
+  min-height: 48px;
+
+  padding: 0 16px;
+
+  background: #f8fafc;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  color: #475569;
+
+  font-weight: 500;
+}
+
+/* Priority */
+.task-detail h1 + p ~ p:nth-of-type(1) {
+  border-left: 4px solid #6366f1;
+}
+
+/* Due date */
+.task-detail h1 + p ~ p:nth-of-type(2) {
+  border-left: 4px solid #0ea5e9;
+}
+
+/* Status */
+.task-detail h1 + p ~ p:nth-of-type(3) {
+  border-left: 4px solid #10b981;
+}
+
+/* Hover effect on information rows */
+.task-detail h1 + p ~ p:hover {
+  background: #f1f5f9;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+  :host {
+    padding: 30px 16px;
+  }
+
+  .task-detail {
+    margin: 20px auto;
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+
+  .task-detail h1 {
+    font-size: 26px;
+  }
+
+  .task-detail h1 + p ~ p {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+}
