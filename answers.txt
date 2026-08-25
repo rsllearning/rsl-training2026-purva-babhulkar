@@ -1,0 +1,14 @@
+1. What is the compile-time type of value?
+==> B
+
+2. Given the following, what error (if any) occurs, and why?
+==> B
+
+3. What does the following code print, and why?
+==> B
+
+4. What is the type of A["id"] in the following code?
+==> C
+
+5. What is the inferred return type of getArea below, and what compiler issue exists?
+==> B
