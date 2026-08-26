@@ -1,4 +1,4 @@
-abstract class Employee {
+export abstract class Employee {
   constructor(
     public name: string,
     public id: number,

@@ -1,4 +1,6 @@
-class CEO extends Employee {
+import { Employee } from "./Employees";
+
+export class CEO extends Employee {
   constructor(
     public name: string,
     public id: number,

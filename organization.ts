@@ -1,64 +1,65 @@
-class Organization {
+import { CEO } from "./Ceo";
+import { Manager } from "./Manager";
+import { Engineer } from "./Engineer";
+import { Employee } from "./Employees";
+import { Lead } from "./Lead";
+import { Director } from "./Director";
+
+export class Organization {
   private employees: Map<number, Employee> = new Map();
 
-  // CREATE
   addEmployee(employee: Employee): void {
+    // 1. ID must be unique
     if (this.employees.has(employee.id)) {
       throw new Error(`Employee with ID ${employee.id} already exists`);
     }
 
+    // 2. Validate common fields
     if (!employee.name.trim()) {
-      throw new Error("Name is required");
+      throw new Error("Employee name is required");
     }
 
     if (!this.isValidDate(employee.dateOfBirth)) {
-      throw new Error("Invalid date format");
+      throw new Error("Date must be in MM/DD/YYYY format");
     }
 
-    // CEO
+    // 3. CEO-specific validation
     if (employee instanceof CEO) {
-      if (this.getCEO()) {
-        throw new Error("Only one CEO is allowed");
+      if (employee.reportsTo !== undefined) {
+        throw new Error("CEO cannot report to another employee");
       }
 
-      this.employees.set(employee.id, employee);
-      return;
+      if (this.getCEO()) {
+        throw new Error("Organization can have only one CEO");
+      }
     }
 
-    // Every non-CEO must have a manager
-    if (employee.reportsTo === undefined) {
-      throw new Error(`${employee.designation} must have a reportsTo`);
+    // 4. Non-CEO must have a manager
+    if (!(employee instanceof CEO)) {
+      if (employee.reportsTo === undefined) {
+        throw new Error("Non-CEO employee must report to someone");
+      }
+
+      const manager = this.employees.get(employee.reportsTo);
+
+      if (!manager) {
+        throw new Error(`Manager with ID ${employee.reportsTo} not found`);
+      }
+
+      // 5. Validate reporting hierarchy
+      this.validateReportingRelationship(employee, manager);
     }
 
-    // Validate reporting relationship
-    const manager = this.employees.get(employee.reportsTo);
-
-    if (!manager) {
-      throw new Error(`Manager with ID ${employee.reportsTo} does not exist`);
-    }
-
-    if (employee instanceof Engineer && !(manager instanceof Lead)) {
-      throw new Error("Engineer must report to a Lead");
-    }
-
-    if (employee instanceof Lead && !(manager instanceof Manager)) {
-      throw new Error("Lead must report to a Manager");
-    }
-
-    if (employee instanceof Manager && !(manager instanceof Director)) {
-      throw new Error("Manager must report to a Director");
-    }
-
-    if (employee instanceof Director && !(manager instanceof CEO)) {
-      throw new Error("Director must report to the CEO");
-    }
-
-    // Add employee
+    // 6. Add employee
     this.employees.set(employee.id, employee);
 
-    // Add employee to manager's reportees
-    if ("reportees" in manager) {
-      manager.reportees.push(employee.id);
+    // 7. Add employee to manager's reportees
+    if (employee.reportsTo !== undefined) {
+      const manager = this.employees.get(employee.reportsTo);
+
+      if (manager && "reportees" in manager) {
+        manager.reportees.push(employee.id);
+      }
     }
   }
 
@@ -73,7 +74,12 @@ class Organization {
   }
 
   // UPDATE
-  updateEmployee(id: number, name: string, dateOfBirth: string): void {
+  updateEmployee(
+    id: number,
+    name: string,
+    dateOfBirth: string,
+    reportsTo?: number,
+  ): void {
     const employee = this.employees.get(id);
 
     if (!employee) {
@@ -88,8 +94,48 @@ class Organization {
       throw new Error("Date must be in MM/DD/YYYY format");
     }
 
+    // CEO cannot change reporting relationship
+    if (employee instanceof CEO) {
+      if (reportsTo !== undefined) {
+        throw new Error("CEO cannot report to another employee");
+      }
+    }
+
+    // Validate new reporting relationship
+    if (reportsTo !== undefined) {
+      const newManager = this.employees.get(reportsTo);
+
+      if (!newManager) {
+        throw new Error(`Employee with ID ${reportsTo} not found`);
+      }
+
+      this.validateReportingRelationship(employee, newManager);
+    }
+
+    // Remove from old manager
+    if (employee.reportsTo !== undefined) {
+      const oldManager = this.employees.get(employee.reportsTo);
+
+      if (oldManager && "reportees" in oldManager) {
+        oldManager.reportees = oldManager.reportees.filter(
+          (employeeId) => employeeId !== id,
+        );
+      }
+    }
+
+    // Update employee
     employee.name = name;
     employee.dateOfBirth = dateOfBirth;
+    employee.reportsTo = reportsTo;
+
+    // Add to new manager
+    if (reportsTo !== undefined) {
+      const newManager = this.employees.get(reportsTo);
+
+      if (newManager && "reportees" in newManager) {
+        newManager.reportees.push(id);
+      }
+    }
   }
 
   // DELETE
@@ -121,38 +167,33 @@ class Organization {
     this.employees.delete(id);
   }
 
-  // ADD / CHANGE REPORTING RELATIONSHIP
-  addReportee(employeeId: number, managerId: number): void {
-    const employee = this.employees.get(employeeId);
-    const newManager = this.employees.get(managerId);
-
-    if (!employee) {
-      throw new Error("Employee not found");
+  private validateReportingRelationship(
+    employee: Employee,
+    manager: Employee,
+  ): void {
+    // CEO cannot report to anyone
+    if (employee instanceof CEO) {
+      throw new Error("CEO cannot report to another employee");
     }
 
-    if (!newManager) {
-      throw new Error("Manager not found");
+    // Director must report to CEO
+    if (employee instanceof Director && !(manager instanceof CEO)) {
+      throw new Error("Director must report to the CEO");
     }
 
-    // validate hierarchy...
-
-    // Remove from old manager
-    if (employee.reportsTo !== undefined) {
-      const oldManager = this.employees.get(employee.reportsTo);
-
-      if (oldManager && "reportees" in oldManager) {
-        oldManager.reportees = oldManager.reportees.filter(
-          (id) => id !== employeeId,
-        );
-      }
+    // Manager must report to Director
+    if (employee instanceof Manager && !(manager instanceof Director)) {
+      throw new Error("Manager must report to a Director");
     }
 
-    // Update relationship
-    employee.reportsTo = managerId;
+    // Lead must report to Manager
+    if (employee instanceof Lead && !(manager instanceof Manager)) {
+      throw new Error("Lead must report to a Manager");
+    }
 
-    // Add to new manager
-    if ("reportees" in newManager) {
-      newManager.reportees.push(employeeId);
+    // Engineer must report to Lead
+    if (employee instanceof Engineer && !(manager instanceof Lead)) {
+      throw new Error("Engineer must report to a Lead");
     }
   }
 

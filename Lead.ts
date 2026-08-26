@@ -1,4 +1,6 @@
-class Lead extends Employee {
+import { Employee } from "./Employees";
+
+export class Lead extends Employee {
   constructor(
     public name: string,
     public id: number,
