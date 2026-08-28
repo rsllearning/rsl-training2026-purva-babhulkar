@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import "./App.css";
+import { ToastContainer, toast } from "react-toastify";
 
 function App() {
   const [todoList, setTodoList] = useState(["To study react"]);
@@ -9,13 +10,17 @@ function App() {
     if (/^[a-zA-Z\s]*$/.test(event.target.value)) {
       setTodo(event.target.value);
     } else {
-      console.log("oNLY TEXT IS ALLOWED");
+      toast.warn("Please enter a valid todo using letters and spaces only.");
     }
   }
 
   function handleAddItemBtnClick() {
-    setTodo("");
-    setTodoList([...todoList, todo]);
+    if (todo === "") {
+      toast.error("Empty todo items are not allowed.");
+    } else {
+      setTodo("");
+      setTodoList([...todoList, todo]);
+    }
   }
 
   return (
